@@ -1569,7 +1569,7 @@ class MeasurementApplicationTests {
                 .add(new Quantity<>(1000.0, VolumeUnit.MILLILITRE), VolumeUnit.MILLILITRE));
     }
 
-    // Test Case 33 (Addition Explicit Target Unit Gallon)
+    // Test Case 33 (Addition Explicit Target Unit Gal lon)
     @Test
     void testAddition_ExplicitTargetUnit_Gallon() {
         assertEquals(new Quantity<>(2.0, VolumeUnit.GALLON), new Quantity<>(3.78541, VolumeUnit.LITRE)
@@ -2607,4 +2607,5 @@ class MeasurementApplicationTests {
         assertTrue(TemperatureUnit.FAHRENHEIT instanceof IMeasurable);
         assertTrue(TemperatureUnit.KELVIN instanceof IMeasurable);
     }
+
 }
