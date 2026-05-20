@@ -1,56 +1,86 @@
 package com.app.quantitymeasurement.model;
 
 import com.app.quantitymeasurement.enums.IMeasurable;
+
 import java.util.Objects;
 import java.util.function.DoubleBinaryOperator;
 
 public class Quantity<U extends IMeasurable> {
 
     private static final double EPSILON = 1e-6;
+
     private final double value;
+
     private final U unit;
 
     public Quantity(double value, U unit) {
-        if (unit == null)
-            throw new NullPointerException("Unit shouldn't be null");
-        if (Double.isNaN(value))
-            throw new IllegalArgumentException("Invalid value");
+
+        if (unit == null) {
+            throw new IllegalArgumentException(
+                    "Unit cannot be null"
+            );
+        }
+
+        if (Double.isNaN(value)) {
+            throw new IllegalArgumentException(
+                    "Invalid numeric value"
+            );
+        }
 
         this.value = value;
         this.unit = unit;
     }
 
     @SuppressWarnings("unchecked")
-    public Quantity<U> toConvert(IMeasurable targetUnit) {
-        if (targetUnit == null)
-            throw new NullPointerException("Target unit cannot be null");
+    public Quantity<U> toConvert(
+            IMeasurable targetUnit
+    ) {
 
-        double baseValue = unit.convertToBaseUnit(value);
-        double converted = targetUnit.convertFromBaseUnit(baseValue);
+        if (targetUnit == null) {
+            throw new IllegalArgumentException(
+                    "Target unit cannot be null"
+            );
+        }
 
-        return new Quantity<>(converted, (U) targetUnit);
+        double baseValue =
+                unit.convertToBaseUnit(value);
+
+        double converted =
+                targetUnit.convertFromBaseUnit(baseValue);
+
+        return new Quantity<>(
+                converted,
+                (U) targetUnit
+        );
     }
 
     private enum ArithmeticOperation {
+
         ADD((a, b) -> a + b),
+
         SUBTRACT((a, b) -> a - b),
+
         DIVIDE((a, b) -> {
+
             if (Math.abs(b) < EPSILON) {
-                throw new ArithmeticException("Division by zero");
+                throw new ArithmeticException(
+                        "Division by zero"
+                );
             }
+
             return a / b;
         });
 
-        // MULTIPLY((a, b) -> a * b);
+        private final DoubleBinaryOperator operator;
 
-        private final DoubleBinaryOperator op;
-
-        ArithmeticOperation(DoubleBinaryOperator op) {
-            this.op = op;
+        ArithmeticOperation(
+                DoubleBinaryOperator operator
+        ) {
+            this.operator = operator;
         }
 
         double apply(double a, double b) {
-            return op.applyAsDouble(a, b);
+            return operator.applyAsDouble(a, b);
         }
     }
 
@@ -62,97 +92,186 @@ public class Quantity<U extends IMeasurable> {
         return unit;
     }
 
-    private void validate(Quantity<?> other, IMeasurable target, boolean requireTarget) {
+    private void validate(
+            Quantity<?> other,
+            IMeasurable target,
+            boolean requireTarget
+    ) {
+
         if (other == null) {
-            throw new NullPointerException("Quantity must not be null");
+            throw new IllegalArgumentException(
+                    "Quantity cannot be null"
+            );
         }
+
         if (requireTarget && target == null) {
-            throw new NullPointerException("Target unit must not be null");
+            throw new IllegalArgumentException(
+                    "Target unit cannot be null"
+            );
         }
-        if (!this.unit.getClass().equals(other.unit.getClass())) {
-            throw new IllegalArgumentException("Different measurement types");
+
+        if (!this.unit.getClass()
+                .equals(other.unit.getClass())) {
+
+            throw new IllegalArgumentException(
+                    "Different measurement types"
+            );
         }
     }
 
-    private double base(U unit, double value) {
+    private double base(
+            U unit,
+            double value
+    ) {
         return unit.convertToBaseUnit(value);
     }
 
-    private double operate(Quantity<U> other, ArithmeticOperation op) {
-        double a = base(this.unit, this.value);
-        double b = base(other.unit, other.value);
-        return op.apply(a, b);
+    private double operate(
+            Quantity<U> other,
+            ArithmeticOperation operation
+    ) {
+
+        double first =
+                base(this.unit, this.value);
+
+        double second =
+                base(other.unit, other.value);
+
+        return operation.apply(first, second);
     }
 
-    // private double round(double value) {
-    //     return Math.round(value * 1000000.0) / 1000000.0;
-    // }
-
     @SuppressWarnings("unchecked")
-    public Quantity<U> add(Quantity<?> other) {
+    public Quantity<U> add(
+            Quantity<?> other
+    ) {
         return add(other, this.unit);
     }
 
     @SuppressWarnings("unchecked")
-    public Quantity<U> add(Quantity<?> other, IMeasurable targetUnit) {
+    public Quantity<U> add(
+            Quantity<?> other,
+            IMeasurable targetUnit
+    ) {
+
         this.unit.validateOperationSupport("ADD");
+
         validate(other, targetUnit, true);
 
-        Quantity<U> typedOther = (Quantity<U>) other;
-        double resultBase = operate(typedOther, ArithmeticOperation.ADD);
-        double converted = targetUnit.convertFromBaseUnit(resultBase);
+        Quantity<U> typedOther =
+                (Quantity<U>) other;
 
-        return new Quantity<>(converted, (U) targetUnit);
+        double resultBase =
+                operate(typedOther,
+                        ArithmeticOperation.ADD);
+
+        double converted =
+                targetUnit.convertFromBaseUnit(resultBase);
+
+        return new Quantity<>(
+                converted,
+                (U) targetUnit
+        );
     }
 
     @SuppressWarnings("unchecked")
-    public Quantity<U> subtract(Quantity<?> other) {
+    public Quantity<U> subtract(
+            Quantity<?> other
+    ) {
         return subtract(other, this.unit);
     }
 
     @SuppressWarnings("unchecked")
-    public Quantity<U> subtract(Quantity<?> other, IMeasurable targetUnit) {
+    public Quantity<U> subtract(
+            Quantity<?> other,
+            IMeasurable targetUnit
+    ) {
+
         this.unit.validateOperationSupport("SUBTRACT");
+
         validate(other, targetUnit, true);
 
-        Quantity<U> typedOther = (Quantity<U>) other;
-        double resultBase = operate(typedOther, ArithmeticOperation.SUBTRACT);
-        double converted = targetUnit.convertFromBaseUnit(resultBase);
+        Quantity<U> typedOther =
+                (Quantity<U>) other;
 
-        return new Quantity<>(converted, (U) targetUnit);
+        double resultBase =
+                operate(typedOther,
+                        ArithmeticOperation.SUBTRACT);
+
+        double converted =
+                targetUnit.convertFromBaseUnit(resultBase);
+
+        return new Quantity<>(
+                converted,
+                (U) targetUnit
+        );
     }
 
     @SuppressWarnings("unchecked")
-    public double divide(Quantity<?> other) {
+    public double divide(
+            Quantity<?> other
+    ) {
+
         this.unit.validateOperationSupport("DIVIDE");
+
         validate(other, null, false);
 
-        Quantity<U> typedOther = (Quantity<U>) other;
-        return operate(typedOther, ArithmeticOperation.DIVIDE);
+        Quantity<U> typedOther =
+                (Quantity<U>) other;
+
+        return operate(
+                typedOther,
+                ArithmeticOperation.DIVIDE
+        );
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+
+        if (this == obj) {
             return true;
-        if (obj == null || getClass() != obj.getClass())
-            return false;
+        }
 
-        Quantity<?> other = (Quantity<?>) obj;
+        if (obj == null ||
+                getClass() != obj.getClass()) {
 
-        if (!this.unit.getClass().equals(other.unit.getClass())) {
             return false;
         }
 
-        double a = this.unit.convertToBaseUnit(this.value);
-        double b = other.unit.convertToBaseUnit(other.value);
+        Quantity<?> other =
+                (Quantity<?>) obj;
 
-        return Math.abs(a - b) < EPSILON;
+        if (!this.unit.getClass()
+                .equals(other.unit.getClass())) {
+
+            return false;
+        }
+
+        double first =
+                this.unit.convertToBaseUnit(this.value);
+
+        double second =
+                other.unit.convertToBaseUnit(other.value);
+
+        return Math.abs(first - second) < EPSILON;
     }
 
     @Override
     public int hashCode() {
-        double base = unit.convertToBaseUnit(value);
-        return Objects.hash(Math.round(base / EPSILON));
+
+        double base =
+                unit.convertToBaseUnit(value);
+
+        return Objects.hash(
+                Math.round(base / EPSILON)
+        );
+    }
+
+    @Override
+    public String toString() {
+
+        return "Quantity{" +
+                "value=" + value +
+                ", unit=" + unit +
+                '}';
     }
 }

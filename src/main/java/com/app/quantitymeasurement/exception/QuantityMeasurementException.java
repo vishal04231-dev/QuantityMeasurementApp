@@ -1,12 +1,30 @@
 package com.app.quantitymeasurement.exception;
 
-public class QuantityMeasurementException extends RuntimeException {
+public class QuantityMeasurementException
+        extends RuntimeException {
 
-    public QuantityMeasurementException(String message) {
+    private static final long serialVersionUID = 1L;
+
+    // =========================================
+    // CONSTRUCTOR
+    // =========================================
+
+    public QuantityMeasurementException(
+            String message
+    ) {
+
         super(message);
     }
 
-    // public QuantityMeasurementException(String message, Throwable cause) {
-    //     super(message, cause);
-    // }
+    // =========================================
+    // CONSTRUCTOR WITH CAUSE
+    // =========================================
+
+    public QuantityMeasurementException(
+            String message,
+            Throwable cause
+    ) {
+
+        super(message, cause);
+    }
 }

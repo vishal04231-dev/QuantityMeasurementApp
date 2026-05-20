@@ -1,14 +1,98 @@
 package com.app.quantitymeasurement.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Schema(
+        name = "QuantityDTO",
+        description = "DTO for quantity measurement input"
+)
 public class QuantityDTO {
 
-    private final double value;
-    private final String unit;
-    private final String measurementType;
-    private final boolean hasError;
-    private final String errorMessage;
+    // =========================================
+    // VALUE
+    // =========================================
 
-    public QuantityDTO(double value, String unit, String measurementType) {
+    @NotNull(message = "Value cannot be null")
+    @Positive(message = "Value must be greater than zero")
+    @Schema(
+            description = "Numeric quantity value",
+            example = "10.5"
+    )
+    private Double value;
+
+    // =========================================
+    // UNIT
+    // =========================================
+
+    @NotBlank(message = "Unit cannot be empty")
+    @Schema(
+            description = "Measurement unit",
+            example = "FEET"
+    )
+    private String unit;
+
+    // =========================================
+    // MEASUREMENT TYPE
+    // =========================================
+
+    @NotBlank(message = "Measurement type cannot be empty")
+    @Pattern(
+            regexp = "^(LENGTH|WEIGHT|VOLUME|TEMPERATURE)$",
+            message = """
+                    Measurement type must be:
+                    LENGTH, WEIGHT, VOLUME, or TEMPERATURE
+                    """
+    )
+    @Schema(
+            description = """
+                    Supported measurement type:
+                    LENGTH, WEIGHT, VOLUME, TEMPERATURE
+                    """,
+            example = "LENGTH"
+    )
+    private String measurementType;
+
+    // =========================================
+    // ERROR HANDLING
+    // =========================================
+
+    @Builder.Default
+    @Schema(
+            description = "Indicates whether error occurred",
+            example = "false"
+    )
+    private Boolean hasError = false;
+
+    @Schema(
+            description = "Error message if operation fails",
+            example = "Invalid unit"
+    )
+    private String errorMessage;
+
+    // =========================================
+    // SUCCESS CONSTRUCTOR
+    // =========================================
+
+    public QuantityDTO(
+            Double value,
+            String unit,
+            String measurementType
+    ) {
+
         this.value = value;
         this.unit = unit;
         this.measurementType = measurementType;
@@ -16,29 +100,16 @@ public class QuantityDTO {
         this.errorMessage = null;
     }
 
+    // =========================================
+    // ERROR CONSTRUCTOR
+    // =========================================
+
     public QuantityDTO(String errorMessage) {
+
         this.value = 0.0;
-        this.unit = null;
-        this.measurementType = null;
+        this.unit = "UNKNOWN";
+        this.measurementType = "UNKNOWN";
         this.hasError = true;
         this.errorMessage = errorMessage;
-    }
-
-    public double getValue() { return value; }
-
-    public String getUnit() { return unit; }
-
-    public String getMeasurementType() { return measurementType; }
-
-    public boolean hasError() { return hasError; }
-
-    public String getErrorMessage() { return errorMessage; }
-
-    @Override
-    public String toString() {
-        if (hasError) {
-            return "Error: " + errorMessage;
-        }
-        return "Quantity(" + value + ", " + unit + ")";
     }
 }

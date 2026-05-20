@@ -2,27 +2,33 @@ package com.app.quantitymeasurement.enums;
 
 public interface IMeasurable {
 
+    // Conversion factor relative to base unit
     double getConversionFactor();
 
+    // Convert to base unit
     double convertToBaseUnit(double value);
 
+    // Convert from base unit
     double convertFromBaseUnit(double value);
 
+    // Measurement category
     String getMeasurementType();
 
-    IMeasurable getUnitInstance(String name);
+    // Validate arithmetic operation support
+    default void validateOperationSupport(
+            String operation
+    ) {
 
-    @FunctionalInterface
-    interface SupportsArithmetic {
-        boolean isSupported();
+        if (!supportsArithmetic()) {
+
+            throw new UnsupportedOperationException(
+                    operation + " operation not supported"
+            );
+        }
     }
 
-    SupportsArithmetic supportsArithmetic = () -> true;
-
+    // Whether arithmetic operations are supported
     default boolean supportsArithmetic() {
-        return supportsArithmetic.isSupported();
-    }
-
-    default void validateOperationSupport(String operation) {
+        return true;
     }
 }

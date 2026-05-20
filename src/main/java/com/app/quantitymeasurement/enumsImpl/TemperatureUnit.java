@@ -1,31 +1,41 @@
 package com.app.quantitymeasurement.enumsImpl;
 
 import com.app.quantitymeasurement.enums.IMeasurable;
+
 import java.util.function.Function;
 
 public enum TemperatureUnit implements IMeasurable {
 
-    CELSIUS(1.0,
+    CELSIUS(
+            1.0,
             celsius -> celsius,
-            celsius -> celsius),
+            celsius -> celsius
+    ),
 
-    FAHRENHEIT(1.0,
+    FAHRENHEIT(
+            1.0,
             fahrenheit -> (fahrenheit - 32) * 5.0 / 9.0,
-            celsius -> (celsius * 9.0 / 5.0) + 32),
+            celsius -> (celsius * 9.0 / 5.0) + 32
+    ),
 
-    KELVIN(1.0,
+    KELVIN(
+            1.0,
             kelvin -> kelvin - 273.15,
-            celsius -> celsius + 273.15);
+            celsius -> celsius + 273.15
+    );
 
     private final double conversionFactor;
+
     private final Function<Double, Double> toBaseUnit;
+
     private final Function<Double, Double> fromBaseUnit;
 
-    private static final SupportsArithmetic supportsArithmetic = () -> false;
+    TemperatureUnit(
+            double conversionFactor,
+            Function<Double, Double> toBaseUnit,
+            Function<Double, Double> fromBaseUnit
+    ) {
 
-    TemperatureUnit(double conversionFactor,
-                    Function<Double, Double> toBaseUnit,
-                    Function<Double, Double> fromBaseUnit) {
         this.conversionFactor = conversionFactor;
         this.toBaseUnit = toBaseUnit;
         this.fromBaseUnit = fromBaseUnit;
@@ -38,13 +48,17 @@ public enum TemperatureUnit implements IMeasurable {
 
     @Override
     public double convertToBaseUnit(double value) {
+
         validate(value);
+
         return toBaseUnit.apply(value);
     }
 
     @Override
     public double convertFromBaseUnit(double value) {
+
         validate(value);
+
         return fromBaseUnit.apply(value);
     }
 
@@ -54,10 +68,14 @@ public enum TemperatureUnit implements IMeasurable {
     }
 
     @Override
-    public void validateOperationSupport(String operation) {
+    public void validateOperationSupport(
+            String operation
+    ) {
+
         throw new UnsupportedOperationException(
-                "Temperature does not support " + operation +
-                        " operation. Arithmetic operations are not meaningful for absolute temperatures."
+                "Temperature does not support "
+                        + operation +
+                        " operation"
         );
     }
 
@@ -66,14 +84,13 @@ public enum TemperatureUnit implements IMeasurable {
         return "TEMPERATURE";
     }
 
-    @Override
-    public IMeasurable getUnitInstance(String name) {
-        return TemperatureUnit.valueOf(name.toUpperCase());
-    }
-
     private void validate(double value) {
+
         if (!Double.isFinite(value)) {
-            throw new IllegalArgumentException("Invalid value");
+
+            throw new IllegalArgumentException(
+                    "Invalid numeric value"
+            );
         }
     }
 }
